@@ -1,5 +1,7 @@
 # dms-toolkit
 
+<p align="center"><img src="docs/disk-guardian.png" width="380" alt="Disk Guardian panel with free space per disk and one-click safe cleaning"></p>
+
 Small, fast tools and plugins for a [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) desktop on niri. Rust for the work and QML for the UI. Each tool is a few hundred KB, uses no daemon unless it says so, and takes nothing extra from the shell.
 
 | Part | What it does |
