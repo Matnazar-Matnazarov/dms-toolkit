@@ -1,0 +1,18 @@
+{
+    "id": "wallpaperSections",
+    "name": "Wallpapers",
+    "description": "The dash wallpaper grid, split into sections (one folder each). Replaces the built-in Wallpapers tab: same look, same keys, plus sections.",
+    "version": "0.1.0",
+    "author": "Matnazar Matnazarov",
+    "icon": "wallpaper",
+    "type": "dash",
+    "capabilities": ["dash-tab"],
+    "component": "./WallpaperSectionsTab.qml",
+    "settings": "./WallpaperSectionsSettings.qml",
+    "dash": {
+        "title": "Wallpapers",
+        "icon": "wallpaper"
+    },
+    "permissions": ["settings_read", "settings_write"],
+    "requires_dms": ">=2.1.0"
+}

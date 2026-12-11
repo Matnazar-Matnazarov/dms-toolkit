@@ -11,6 +11,8 @@ Small, fast tools and plugins for a [DankMaterialShell](https://github.com/Aveng
 | **Actions** launcher plugin | Type `>` in the launcher: focus, cleanup, web apps, wallpaper, theme, night light, WARP, screenshots, power… one search, recently used first. `> app <Name> <url>` installs a web app. |
 | **Wallpaper Picker** launcher plugin | Type `wp`: a grid of wallpaper previews; picking one also recolors the theme. |
 | `dms-extras` | Wi-Fi QR code for phones, internet speed test, text from the screen (OCR, needs `tesseract`), stop screen sharing. All reachable from the Actions launcher. |
+| **Wallpapers** dash tab | The dash wallpaper grid split into sections, one folder each (for example *Wallpapers* and *Rose*). It reuses the stock grid, so keys, paging, search and sorting behave as before. Switch sections with the chips or Ctrl+←/→. Configure sections in the plugin settings. |
+| `dms-wallfit` | Fits photos to the screen: wide ones are cropped, tall ones sit whole on a blurred copy of themselves. Subjects are never altered. `dms-wallfit -o ~/Pictures/Rose *.jpg` |
 | `dms-doctor` | Health report: shell memory and its growth per hour, Quickshell/Qt build match, failed services, disks, daemons, pending updates. A timer records shell memory every 10 minutes. |
 
 Network speed, history, per-app traffic and the data-saver hooks live in the companion plugin [dms-network-indicator](https://github.com/Matnazar-Matnazarov/dms-network-indicator) (with its `dms-netd` daemon).

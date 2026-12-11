@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# dms-wallfit: fit photos to the screen as wallpapers, without changing the subject.
+#
+#   dms-wallfit [-s WxH] [-o DIR] IMAGE...
+#
+# Wide images are scaled to cover the screen and centre-cropped. Tall or square images
+# are kept whole: they sit centred on a blurred, darkened copy of themselves (no
+# stretching, no cropping of the subject). All results get a light finish only: a
+# small saturation lift and an unsharp mask after scaling. Faces and shapes are never
+# altered. Output: DIR/<name>.jpg (default DIR: current directory, size: the focused
+# niri output, else 2560x1440).
+set -euo pipefail
+
+size=""; out="."
+while getopts "s:o:" o; do
+    case $o in s) size=$OPTARG ;; o) out=$OPTARG ;; *) sed -n 2,11p "$0"; exit 2 ;; esac
+done
+shift $((OPTIND - 1))
+[ $# -gt 0 ] || { sed -n 2,11p "$0"; exit 2; }
+command -v magick >/dev/null || { echo "dms-wallfit: needs ImageMagick (magick)" >&2; exit 1; }
+
+if [ -z "$size" ]; then
+    # At least 2560x1440 so the picture stays sharp after the shell scales it.
+    size=$(niri msg -j focused-output 2>/dev/null | python3 -c '
+import json,sys
+try:
+    o=json.load(sys.stdin); m=o["modes"][o["current_mode"]]; w,h=m["width"],m["height"]
+    if w<2560: h=round(h*2560/w); w=2560
+    print(f"{w}x{h}")
+except Exception: print("2560x1440")' || echo 2560x1440)
+fi
+W=${size%x*}; H=${size#*x}
+mkdir -p "$out"
+
+finish=(-modulate 100,106 -unsharp 0x0.8+0.55+0.008)
+
+for src in "$@"; do
+    name=$(basename "${src%.*}")
+    dst="$out/$name.jpg"
+    read -r w h < <(magick identify -format '%w %h\n' "$src[0]" | head -1)
+    if [ $((w * H)) -ge $((h * W * 9 / 10)) ]; then
+        # Wide enough: cover and crop (at most ~10% of the width or height is lost).
+        magick "$src[0]" -auto-orient -colorspace sRGB -resize "${W}x${H}^" -gravity center -extent "${W}x${H}" \
+            "${finish[@]}" -strip -quality 92 "$dst"
+    else
+        # Tall or square: whole picture over a blurred copy of itself.
+        magick \( "$src[0]" -auto-orient -colorspace sRGB -resize "$((W / 4))x$((H / 4))^" -gravity center -extent "$((W / 4))x$((H / 4))" \
+                  -blur 0x10 -resize "${W}x${H}!" -modulate 72,115 \) \
+               \( "$src[0]" -auto-orient -colorspace sRGB -resize "x${H}" "${finish[@]}" \
+                  \( +clone -background black -shadow 60x24+0+0 \) +swap -background none -layers merge +repage \) \
+               -gravity center -compose over -composite -strip -quality 92 "$dst"
+    fi
+    echo "$dst"
+done

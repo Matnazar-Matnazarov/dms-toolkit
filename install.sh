@@ -18,7 +18,7 @@ for b in dms-clean dms-webapp dms-focus dms-doctor; do
     install -Dm755 "$here/target/release/$b" "$bin_dir/$b"
 done
 
-install -Dm755 "$here/bin/dms-extras" "$bin_dir/dms-extras"
+for s in dms-extras dms-wallfit; do install -Dm755 "$here/bin/$s" "$bin_dir/$s"; done
 
 echo ">> linking plugins into $plugin_dir"
 mkdir -p "$plugin_dir"
