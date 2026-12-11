@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# dms-extras: small desktop helpers used by the Actions launcher plugin.
+#
+#   dms-extras wifi-qr     QR code for joining the current Wi-Fi (scan with a phone)
+#   dms-extras speedtest   download/upload speed and latency (Cloudflare, ~25 MB down, ~5 MB up)
+#   dms-extras ocr         select a screen region; its text goes to the clipboard
+#   dms-extras stop-cast   stop every active screencast (niri)
+set -uo pipefail
+
+note() { notify-send -a "${APP:-Extras}" ${ICON:+-i "$ICON"} "$@"; }
+
+wifi_qr() {
+    APP="Wi-Fi"
+    local conn ssid psk sec esc qr
+    conn=$(nmcli -t -f NAME,TYPE connection show --active | awk -F: '$2=="802-11-wireless"{print $1; exit}')
+    [ -n "$conn" ] || { note "Not on Wi-Fi" "Connect to a Wi-Fi network first."; exit 1; }
+    ssid=$(nmcli -g 802-11-wireless.ssid connection show "$conn")
+    sec=$(nmcli -g 802-11-wireless-security.key-mgmt connection show "$conn")
+    psk=$(nmcli -s -g 802-11-wireless-security.psk connection show "$conn" 2>/dev/null)
+    # Escape \ ; , : " as the Wi-Fi QR format requires.
+    esc() { printf '%s' "$1" | sed 's/[\;,:"]/\\&/g'; }
+    case "$sec" in
+        ""|none) qr="WIFI:T:nopass;S:$(esc "$ssid");;" ;;
+        sae)     qr="WIFI:T:SAE;S:$(esc "$ssid");P:$(esc "$psk");;" ;;
+        *)       qr="WIFI:T:WPA;S:$(esc "$ssid");P:$(esc "$psk");;" ;;
+    esac
+    local out="${XDG_RUNTIME_DIR:-/tmp}/wifi-qr.png"
+    printf '%s' "$qr" | qrencode -s 12 -m 2 -o "$out" || { note "QR failed" "qrencode is missing."; exit 1; }
+    unset psk qr
+    chmod 600 "$out"
+    # Delete the image (it holds the password) once the viewer closes.
+    ( loupe "$out" 2>/dev/null || xdg-open "$out"; sleep 2; rm -f "$out" ) &
+    disown
+}
+
+speedtest() {
+    APP="Speed test"; ICON="network-transmit-receive"
+    note "Testing…" "About 30 MB of data, a few seconds."
+    local base="https://speed.cloudflare.com" ping down up
+    ping=$(curl -s -o /dev/null -w '%{time_starttransfer}' "$base/__down?bytes=0" | awk '{printf "%.0f", $1*1000}')
+    down=$(curl -s -o /dev/null -w '%{speed_download}' --max-time 20 "$base/__down?bytes=25000000" | awk '{printf "%.1f", $1*8/1e6}')
+    up=$(head -c 5000000 /dev/zero | curl -s -o /dev/null -w '%{speed_upload}' --max-time 20 --data-binary @- "$base/__up" | awk '{printf "%.1f", $1*8/1e6}')
+    note "↓ ${down} Mbit/s   ↑ ${up} Mbit/s" "Latency ${ping} ms (Cloudflare, nearest server)"
+}
+
+ocr() {
+    APP="Text from screen"; ICON="edit-paste"
+    command -v tesseract >/dev/null || { note "OCR needs tesseract" "Install it: sudo pacman -S tesseract tesseract-data-eng"; exit 1; }
+    local region text langs
+    region=$(slurp) || exit 0
+    langs=$(tesseract --list-langs 2>/dev/null | tail -n +2 | grep -xE 'eng|rus|uzb|uzb_cyrl' | paste -sd+)
+    text=$(grim -g "$region" -t png - | tesseract stdin stdout -l "${langs:-eng}" 2>/dev/null | sed -e 's/[[:space:]]*$//' | sed -e '/./,$!d')
+    [ -n "$text" ] || { note "No text found" "Try a larger or sharper region."; exit 1; }
+    printf '%s' "$text" | wl-copy
+    note "Copied to clipboard" "$(printf '%s' "$text" | head -c 200)"
+}
+
+stop_cast() {
+    APP="Screen sharing"; ICON="video-display"
+    local ids
+    ids=$(niri msg -j casts 2>/dev/null | python3 -c 'import json,sys
+for c in json.load(sys.stdin): print(c.get("session_id", c.get("id", "")))' 2>/dev/null)
+    [ -n "$ids" ] || { note "Nothing to stop" "No active screencasts."; exit 0; }
+    for id in $ids; do niri msg action stop-cast --session-id "$id"; done
+    note "Screen sharing stopped" "Every active screencast ended."
+}
+
+case "${1:-}" in
+    wifi-qr) wifi_qr ;;
+    speedtest) speedtest ;;
+    ocr) ocr ;;
+    stop-cast) stop_cast ;;
+    *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

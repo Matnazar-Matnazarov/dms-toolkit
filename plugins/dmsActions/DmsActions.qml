@@ -38,6 +38,10 @@ QtObject {
         { id: "warp-on", name: "WARP: connect", icon: "vpn_lock", keys: "vpn cloudflare", cmd: notifyDone("WARP", "warp-cli connect") },
         { id: "warp-off", name: "WARP: disconnect", icon: "vpn_key_off", keys: "vpn cloudflare", cmd: notifyDone("WARP", "warp-cli disconnect") },
 
+        { id: "speedtest", name: "Internet speed test", icon: "network_check", keys: "bandwidth mbps ping latency", cmd: [bin + "dms-extras", "speedtest"] },
+        { id: "wifi-qr", name: "Share Wi-Fi (QR code)", icon: "qr_code_2", keys: "wifi password phone guest", cmd: [bin + "dms-extras", "wifi-qr"] },
+        { id: "stop-cast", name: "Stop screen sharing", icon: "stop_screen_share", keys: "screencast record privacy", cmd: [bin + "dms-extras", "stop-cast"] },
+
         { id: "wp-pick", name: "Choose wallpaper…", icon: "wallpaper", keys: "background theme picture", cmd: dms(["launcher", "openQuery", "wp "]) },
         { id: "wp-next", name: "Next wallpaper", icon: "skip_next", keys: "background", cmd: dms(["wallpaper", "next"]) },
         { id: "wp-prev", name: "Previous wallpaper", icon: "skip_previous", keys: "background", cmd: dms(["wallpaper", "prev"]) },
@@ -47,6 +51,7 @@ QtObject {
 
         { id: "shot", name: "Screenshot: region", icon: "screenshot_region", keys: "capture print", cmd: [bin + "dms-shot"] },
         { id: "shot-window", name: "Screenshot: window", icon: "screenshot_monitor", keys: "capture print", cmd: [bin + "dms-shot", "window"] },
+        { id: "ocr", name: "Copy text from screen (OCR)", icon: "document_scanner", keys: "ocr text recognize scan", cmd: [bin + "dms-extras", "ocr"] },
         { id: "color", name: "Pick a color from the screen", icon: "colorize", keys: "eyedropper hex", cmd: dms(["color-picker", "toggle"]) },
         { id: "clipboard", name: "Clipboard history", icon: "content_paste", keys: "copy paste", cmd: dms(["clipboard", "toggle"]) },
         { id: "notepad", name: "Notepad", icon: "edit_note", keys: "notes scratch", cmd: dms(["notepad", "toggle"]) },

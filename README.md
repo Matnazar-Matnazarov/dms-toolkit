@@ -10,6 +10,7 @@ Small, fast tools and plugins for a [DankMaterialShell](https://github.com/Aveng
 | `dms-focus` | Focus sessions: do-not-disturb, distracting apps parked on an empty workspace, automatic end, windows returned. |
 | **Actions** launcher plugin | Type `>` in the launcher: focus, cleanup, web apps, wallpaper, theme, night light, WARP, screenshots, power… one search, recently used first. `> app <Name> <url>` installs a web app. |
 | **Wallpaper Picker** launcher plugin | Type `wp`: a grid of wallpaper previews; picking one also recolors the theme. |
+| `dms-extras` | Wi-Fi QR code for phones, internet speed test, text from the screen (OCR, needs `tesseract`), stop screen sharing. All reachable from the Actions launcher. |
 | `dms-doctor` | Health report: shell memory and its growth per hour, Quickshell/Qt build match, failed services, disks, daemons, pending updates. A timer records shell memory every 10 minutes. |
 
 Network speed, history, per-app traffic and the data-saver hooks live in the companion plugin [dms-network-indicator](https://github.com/Matnazar-Matnazarov/dms-network-indicator) (with its `dms-netd` daemon).
