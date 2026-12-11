@@ -1,0 +1,58 @@
+# dms-toolkit
+
+Small, fast tools and plugins for a [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) desktop on niri. Rust for the work and QML for the UI. Each tool is a few hundred KB, uses no daemon unless it says so, and takes nothing extra from the shell.
+
+| Part | What it does |
+|------|--------------|
+| `dms-clean` | Finds reclaimable space (language caches, Docker leftovers, old packages, journal, trash) and frees it. Cache targets are marked *safe*; targets that hold *your data* (trash, stopped containers) only run when named. |
+| **Disk Guardian** plugin | Disk usage in the bar, amber at 90% and red at 95%, with one notification per level per day. The popout frees space in one click or per item. |
+| `dms-webapp` | Installs websites as desktop apps (frameless Chromium window, own icon, own window class). The icon comes from the site itself, so no third-party icon service is used. |
+| `dms-focus` | Focus sessions: do-not-disturb, distracting apps parked on an empty workspace, automatic end, windows returned. |
+| **Actions** launcher plugin | Type `>` in the launcher: focus, cleanup, web apps, wallpaper, theme, night light, WARP, screenshots, power… one search, recently used first. `> app <Name> <url>` installs a web app. |
+| **Wallpaper Picker** launcher plugin | Type `wp`: a grid of wallpaper previews; picking one also recolors the theme. |
+| `dms-doctor` | Health report: shell memory and its growth per hour, Quickshell/Qt build match, failed services, disks, daemons, pending updates. A timer records shell memory every 10 minutes. |
+
+Network speed, history, per-app traffic and the data-saver hooks live in the companion plugin [dms-network-indicator](https://github.com/Matnazar-Matnazarov/dms-network-indicator) (with its `dms-netd` daemon).
+
+## Install
+
+```bash
+git clone https://github.com/Matnazar-Matnazarov/dms-toolkit.git
+cd dms-toolkit && ./install.sh
+```
+
+Then add **Disk Guardian** to the bar in DMS Settings → Widgets.
+
+## Use
+
+```bash
+dms-clean scan --human            # what can be freed
+dms-clean clean --safe            # free every safe cache (no password)
+dms-clean clean pacman journal    # these ask for your password (pkexec)
+
+dms-webapp add ChatGPT chatgpt.com
+dms-webapp list
+dms-webapp remove chatgpt
+
+dms-focus on 50                   # or: off, toggle, status
+dms-doctor                        # health report
+```
+
+`dms-focus` config, optional, `~/.config/dms-toolkit/focus.json`:
+
+```json
+{ "minutes": 50, "park": ["org.telegram.desktop", "discord"] }
+```
+
+## Quickshell built against an older Qt
+
+When Arch updates Qt before Quickshell is rebuilt, the shell logs a warning and may crash; `dms-doctor` reports it. Rebuild Quickshell locally:
+
+```bash
+pkgctl repo clone --protocol=https quickshell && cd quickshell
+makepkg -si
+```
+
+## License
+
+MIT

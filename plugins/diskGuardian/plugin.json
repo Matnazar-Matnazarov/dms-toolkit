@@ -1,0 +1,13 @@
+{
+    "id": "diskGuardian",
+    "name": "Disk Guardian",
+    "description": "Disk usage in the bar with warnings at 90% and 95%, and one-click cleanup of caches, Docker leftovers, old packages and the journal (uses dms-clean).",
+    "version": "0.1.0",
+    "author": "Matnazar Matnazarov",
+    "icon": "hard_drive",
+    "type": "widget",
+    "component": "./DiskGuardian.qml",
+    "settings": "./DiskGuardianSettings.qml",
+    "permissions": ["settings_read", "settings_write", "process"],
+    "requires_dms": ">=2.0.0"
+}

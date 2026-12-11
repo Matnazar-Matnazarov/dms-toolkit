@@ -1,0 +1,7 @@
+[Unit]
+Description=Record DMS shell memory for dms-doctor
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/dms-doctor --record
+Nice=19

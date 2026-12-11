@@ -1,0 +1,10 @@
+[package]
+name = "dms-doctor"
+description = "Health checks for a DMS desktop, and shell memory tracking"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]

@@ -1,0 +1,12 @@
+{
+    "id": "dmsActions",
+    "name": "Actions",
+    "description": "Every system action in one search: focus sessions, disk cleanup, web apps, wallpaper, theme, night mode, WARP, screenshots, power and more. Type > in the launcher.",
+    "version": "0.1.0",
+    "author": "Matnazar Matnazarov",
+    "icon": "bolt",
+    "type": "launcher",
+    "trigger": ">",
+    "component": "./DmsActions.qml",
+    "permissions": ["settings_read", "settings_write", "process"]
+}

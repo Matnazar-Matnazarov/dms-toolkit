@@ -1,0 +1,14 @@
+{
+    "id": "wallpaperPicker",
+    "name": "Wallpaper Picker",
+    "description": "Pick a wallpaper from a grid of previews; the theme recolors to match. Type wp in the launcher.",
+    "version": "0.1.0",
+    "author": "Matnazar Matnazarov",
+    "icon": "wallpaper",
+    "type": "launcher",
+    "trigger": "wp",
+    "viewMode": "tile",
+    "viewModeEnforced": true,
+    "component": "./WallpaperPicker.qml",
+    "permissions": ["settings_read", "process"]
+}
