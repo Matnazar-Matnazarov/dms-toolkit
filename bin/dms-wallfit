@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
 # dms-wallfit: fit photos to the screen as wallpapers, without changing the subject.
 #
-#   dms-wallfit [-s WxH] [-o DIR] IMAGE...
+#   dms-wallfit [-s WxH] [-t TOP] [-o DIR] IMAGE...
 #
 # Wide images are scaled to cover the screen and centre-cropped. Tall or square images
 # are kept whole: they sit centred on a blurred, darkened copy of themselves (no
 # stretching, no cropping of the subject). All results get a light finish only: a
 # small saturation lift and an unsharp mask after scaling. Faces and shapes are never
 # altered. Output: DIR/<name>.jpg (default DIR: current directory, size: the focused
-# niri output, else 2560x1440).
+# niri output, else 2560x1440). -t TOP keeps the top TOP pixels clear of a tall
+# picture so a bar does not cover the head (default: 5% of the height).
 set -euo pipefail
+# Hard caps: a video or a huge image must never be able to exhaust RAM.
+export MAGICK_MEMORY_LIMIT=1GiB MAGICK_MAP_LIMIT=2GiB MAGICK_DISK_LIMIT=4GiB MAGICK_AREA_LIMIT=128MP
 
-size=""; out="."
-while getopts "s:o:" o; do
-    case $o in s) size=$OPTARG ;; o) out=$OPTARG ;; *) sed -n 2,11p "$0"; exit 2 ;; esac
+size=""; out="."; top=""
+while getopts "s:o:t:" o; do
+    case $o in s) size=$OPTARG ;; o) out=$OPTARG ;; t) top=$OPTARG ;; *) sed -n 2,11p "$0"; exit 2 ;; esac
 done
 shift $((OPTIND - 1))
 [ $# -gt 0 ] || { sed -n 2,11p "$0"; exit 2; }
@@ -30,6 +33,9 @@ try:
 except Exception: print("2560x1440")' || echo 2560x1440)
 fi
 W=${size%x*}; H=${size#*x}
+: "${top:=$((H * 5 / 100))}"
+# Tall pictures: kept below the bar, with a small margin at the bottom.
+fgH=$((H - top - H * 15 / 1000)); fgY=$((top + (H - top - fgH) / 2 - H / 2 + fgH / 2))
 mkdir -p "$out"
 
 finish=(-modulate 100,106 -unsharp 0x0.8+0.55+0.008)
@@ -46,9 +52,9 @@ for src in "$@"; do
         # Tall or square: whole picture over a blurred copy of itself.
         magick \( "$src[0]" -auto-orient -colorspace sRGB -resize "$((W / 4))x$((H / 4))^" -gravity center -extent "$((W / 4))x$((H / 4))" \
                   -blur 0x10 -resize "${W}x${H}!" -modulate 72,115 \) \
-               \( "$src[0]" -auto-orient -colorspace sRGB -resize "x${H}" "${finish[@]}" \
+               \( "$src[0]" -auto-orient -colorspace sRGB -resize "x${fgH}" "${finish[@]}" \
                   \( +clone -background black -shadow 60x24+0+0 \) +swap -background none -layers merge +repage \) \
-               -gravity center -compose over -composite -strip -quality 92 "$dst"
+               -gravity center -geometry "+0+$((fgY))" -compose over -composite -strip -quality 92 "$dst"
     fi
     echo "$dst"
 done

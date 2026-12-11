@@ -59,3 +59,16 @@ makepkg -si
 ## License
 
 MIT
+
+## Companion plugins
+
+Separate repos, each installable on its own:
+
+| Repo | What |
+|---|---|
+| [dms-warp](https://github.com/Matnazar-Matnazarov/dms-warp) | Cloudflare WARP: live status, modes, Families filter |
+| [dms-sysmon](https://github.com/Matnazar-Matnazarov/dms-sysmon) | CPU, temperature, RAM, GPU pill with graphs and top processes |
+| [dms-docker](https://github.com/Matnazar-Matnazarov/dms-docker) | Containers and compose projects over the engine socket (Rust helper) |
+| [dms-claude-usage](https://github.com/Matnazar-Matnazarov/dms-claude-usage) | Claude Code plan limits, pace and token cost (Rust helper) |
+| [dms-network-indicator](https://github.com/Matnazar-Matnazarov/dms-network-indicator) | Network speed and daily traffic with the `dms-netd` daemon |
+
