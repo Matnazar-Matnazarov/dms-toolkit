@@ -77,18 +77,33 @@ QtObject {
 
     Component.onCompleted: {
         if (pluginService) root.recent = pluginService.loadPluginState("dmsActions", "recent", []) || [];
+        root.webapps = root.parseWebapps(webappFile.text());
         listWebapps.running = true;
     }
 
     // ── Installed web apps ──
+    // The launcher does not listen to itemsChanged, so the list is read synchronously
+    // from a cache that the background refresh keeps current.
+    readonly property string webappCache: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/dms-toolkit/webapps.txt"
+    property FileView webappFile: FileView {
+        path: root.webappCache
+        blockLoading: true
+        printErrors: false
+    }
+
+    function parseWebapps(text) {
+        return (text || "").split("\n").filter(l => l.trim()).map(l => {
+            var parts = l.trim().split(/\s{2,}/);
+            return { id: parts[0], name: parts[1] || parts[0], url: parts[2] || "" };
+        });
+    }
+
     property Process listWebapps: Process {
-        command: [root.bin + "dms-webapp", "list"]
+        environment: ({ "WA_CACHE": root.webappCache, "WA_BIN": root.bin + "dms-webapp" })
+        command: ["sh", "-c", "mkdir -p \"$(dirname \"$WA_CACHE\")\"; \"$WA_BIN\" list > \"$WA_CACHE.tmp\" && mv \"$WA_CACHE.tmp\" \"$WA_CACHE\"; cat \"$WA_CACHE\""]
         stdout: StdioCollector {
             onStreamFinished: {
-                root.webapps = text.split("\n").filter(l => l.trim()).map(l => {
-                    var parts = l.trim().split(/\s{2,}/);
-                    return { id: parts[0], name: parts[1] || parts[0], url: parts[2] || "" };
-                });
+                root.webapps = root.parseWebapps(text);
                 root.itemsChanged();
             }
         }

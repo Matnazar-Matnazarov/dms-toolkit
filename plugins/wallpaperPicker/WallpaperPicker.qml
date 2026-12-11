@@ -1,10 +1,15 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.Common
 import qs.Services
 
-// Launcher plugin: "wp" shows the wallpapers next to the current one as tiles.
+// Launcher plugin: "wp" shows the wallpapers in the current wallpaper's folder as tiles.
 // Choosing one sets it through DMS, which also regenerates the color theme.
+//
+// The launcher creates this object on the first query and does not listen to
+// itemsChanged, so the list must be available synchronously: it is kept in a cache
+// file read with blockLoading, and refreshed in the background for the next query.
 QtObject {
     id: root
 
@@ -12,32 +17,45 @@ QtObject {
     property string trigger: "wp"
     signal itemsChanged
 
+    readonly property string cacheFile: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/dms-toolkit/wallpapers.txt"
+    readonly property string current: SessionData.wallpaperPath || ""
     property var files: []
-    property string current: ""
     property real listedAt: 0
 
+    property FileView cache: FileView {
+        path: root.cacheFile
+        blockLoading: true
+        printErrors: false
+    }
+
+    function parse(text) {
+        return (text || "").split("\n").filter(l => l.length > 0);
+    }
+
     function refresh() {
-        if (!lister.running) lister.running = true;
+        if (lister.running) return;
+        root.listedAt = Date.now();
+        lister.running = true;
     }
 
     property Process lister: Process {
-        // The folder of the current wallpaper; images sorted newest first.
+        environment: ({ "WP_DIR": root.current ? root.current.substring(0, root.current.lastIndexOf("/")) : "", "WP_CACHE": root.cacheFile })
         command: ["sh", "-c",
-            "cur=$(dms ipc call wallpaper get 2>/dev/null); dir=$(dirname \"$cur\"); " +
-            "[ -d \"$dir\" ] || dir=\"$HOME/Pictures/Wallpapers\"; echo \"$cur\"; " +
-            "find \"$dir\" -maxdepth 2 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) -printf '%T@ %p\\n' | sort -rn | cut -d' ' -f2-"]
+            "dir=\"$WP_DIR\"; [ -d \"$dir\" ] || dir=\"$HOME/Pictures/Wallpapers\"; mkdir -p \"$(dirname \"$WP_CACHE\")\"; " +
+            "find \"$dir\" -maxdepth 2 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) -printf '%T@ %p\\n' " +
+            "| sort -rn | cut -d' ' -f2- > \"$WP_CACHE.tmp\" && mv \"$WP_CACHE.tmp\" \"$WP_CACHE\" && cat \"$WP_CACHE\""]
         stdout: StdioCollector {
             onStreamFinished: {
-                var lines = text.split("\n").filter(l => l.length > 0);
-                root.current = lines.length ? lines[0] : "";
-                root.files = lines.slice(1);
-                root.listedAt = Date.now();
+                root.files = root.parse(text);
                 root.itemsChanged();
             }
         }
     }
 
-    Component.onCompleted: refresh()
+    Component.onCompleted: {
+        root.files = root.parse(cache.text());
+        refresh();
+    }
 
     function baseName(p) {
         var n = p.substring(p.lastIndexOf("/") + 1);
@@ -46,10 +64,19 @@ QtObject {
 
     function getItems(query) {
         if (Date.now() - root.listedAt > 30000) refresh();
+        if (root.files.length === 0) {
+            return [{
+                name: "Looking for wallpapers…",
+                comment: "Type a letter to refresh",
+                icon: "material:hourglass_empty",
+                action: "none:",
+                categories: ["Wallpapers"]
+            }];
+        }
         var q = (query || "").trim().toLowerCase();
         return root.files
             .filter(f => !q || f.toLowerCase().indexOf(q) !== -1)
-            .slice(0, 120)
+            .slice(0, 150)
             .map((f, i) => ({
                 name: baseName(f) + (f === root.current ? "  ✓" : ""),
                 comment: f,
@@ -63,13 +90,11 @@ QtObject {
 
     function executeItem(item) {
         if (!item || !item.action || item.action.indexOf("set:") !== 0) return;
-        var path = item.action.substring(4);
-        Quickshell.execDetached(["dms", "ipc", "call", "wallpaper", "set", path]);
-        root.current = path;
+        Quickshell.execDetached(["dms", "ipc", "call", "wallpaper", "set", item.action.substring(4)]);
     }
 
     function getContextMenuActions(item) {
-        if (!item || !item.action) return [];
+        if (!item || !item.action || item.action.indexOf("set:") !== 0) return [];
         var path = item.action.substring(4);
         return [
             { icon: "folder_open", text: "Show in folder", action: () => Quickshell.execDetached(["xdg-open", path.substring(0, path.lastIndexOf("/"))]) },
