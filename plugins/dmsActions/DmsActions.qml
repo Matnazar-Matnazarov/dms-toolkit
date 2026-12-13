@@ -34,7 +34,7 @@ QtObject {
         { id: "clean-safe", name: "Free disk space (safe caches)", icon: "cleaning_services", keys: "disk clean cache storage full", cmd: notifyDone("Disk cleanup", bin + "dms-clean clean --safe") },
         { id: "disk", name: "Disk usage and cleanup…", icon: "hard_drive", keys: "storage space guardian", cmd: dms(["widget", "toggle", "diskGuardian"]) },
         { id: "docker-build", name: "Docker: remove build cache", icon: "deployed_code", keys: "docker prune clean disk", cmd: notifyDone("Docker", bin + "dms-clean clean docker-build") },
-        { id: "net", name: "Network usage and apps…", icon: "speed", keys: "data traffic bandwidth internet", cmd: dms(["widget", "toggle", "networkIndicator"]) },
+        { id: "net", name: "Network usage and apps…", icon: "speed", keys: "data traffic bandwidth internet", cmd: dms(["widget", "toggle", "dmsNetmon"]) },
         { id: "warp-on", name: "WARP: connect", icon: "vpn_lock", keys: "vpn cloudflare", cmd: notifyDone("WARP", "warp-cli connect") },
         { id: "warp-off", name: "WARP: disconnect", icon: "vpn_key_off", keys: "vpn cloudflare", cmd: notifyDone("WARP", "warp-cli disconnect") },
 

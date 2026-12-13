@@ -14,10 +14,11 @@ Small, fast tools and plugins for a [DankMaterialShell](https://github.com/Aveng
 | **Wallpaper Picker** launcher plugin | Type `wp`: a grid of wallpaper previews; picking one also recolors the theme. |
 | `dms-extras` | Wi-Fi QR code for phones, internet speed test, text from the screen (OCR, needs `tesseract`), stop screen sharing. All reachable from the Actions launcher. |
 | **Wallpapers** dash tab | The dash wallpaper grid split into sections, one folder each (for example *Wallpapers* and *Rose*). It reuses the stock grid, so keys, paging, search and sorting behave as before. Switch sections with the chips or Ctrl+←/→. Configure sections in the plugin settings. |
+| `dms-shot` | Screenshot through DMS with a notification whose Open, Folder and Delete actions work (needs `jq`). |
 | `dms-wallfit` | Fits photos to the screen: wide ones are cropped, tall ones sit whole on a blurred copy of themselves. Subjects are never altered. `dms-wallfit -o ~/Pictures/Rose *.jpg` |
 | `dms-doctor` | Health report: shell memory and its growth per hour, Quickshell/Qt build match, failed services, disks, daemons, pending updates. A timer records shell memory every 10 minutes. |
 
-Network speed, history, per-app traffic and the data-saver hooks live in the companion plugin [dms-network-indicator](https://github.com/Matnazar-Matnazarov/dms-network-indicator) (with its `dms-netd` daemon).
+Network speed, history, per-app traffic and the data-saver hooks live in the companion plugin [dms-netmon](https://github.com/Matnazar-Matnazarov/dms-netmon) (with its `dms-netd` daemon).
 
 ## Install
 
@@ -72,5 +73,4 @@ Separate repos, each installable on its own:
 | [dms-sysmon](https://github.com/Matnazar-Matnazarov/dms-sysmon) | CPU, temperature, RAM, GPU pill with graphs and top processes |
 | [dms-docker](https://github.com/Matnazar-Matnazarov/dms-docker) | Containers and compose projects over the engine socket (Rust helper) |
 | [dms-claude-usage](https://github.com/Matnazar-Matnazarov/dms-claude-usage) | Claude Code plan limits, pace and token cost (Rust helper) |
-| [dms-network-indicator](https://github.com/Matnazar-Matnazarov/dms-network-indicator) | Network speed and daily traffic with the `dms-netd` daemon |
-
+| [dms-netmon](https://github.com/Matnazar-Matnazarov/dms-netmon) | Network speed and daily traffic with the `dms-netd` daemon |

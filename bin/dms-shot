@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# dms-shot [full|window] [extra dms screenshot flags]
+#
+# Wrapper around `dms screenshot` whose notification actions actually work.
+# Why: `dms screenshot` sends its "Open" notification and exits right away, so
+# nobody is left listening when you click Open. This script keeps a listener.
+#
+# Actions: Open (also clicking the body) -> image viewer (Loupe), Folder -> file manager
+# with the file selected, Delete -> move to trash (recoverable).
+set -uo pipefail
+
+json=$(dms screenshot "$@" --no-notify --json 2>/dev/null) || exit 0
+path=$(jq -r 'select(.status=="success") | .path // empty' <<<"$json" 2>/dev/null)
+[ -n "$path" ] && [ -f "$path" ] || exit 0   # cancelled or failed
+
+name=$(basename "$path")
+# Body is rendered as markdown: a code span keeps "_" in the name literal (no italics).
+name_md='`'"$name"'`'
+action=$(dms notify "Screenshot captured" "$name_md
+Copied to clipboard" \
+  --app-name "Screenshot" -n camera-photo -i "$path" \
+  -A default=Open -A folder=Folder -A trash=Delete 2>/dev/null)
+
+case "$action" in
+  default)      setsid -f xdg-open "$path" >/dev/null 2>&1 ;;
+  folder)       setsid -f nautilus --select "$path" >/dev/null 2>&1 ;;
+  trash)        gio trash "$path" ;;
+esac
